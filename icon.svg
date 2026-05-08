@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="114" fill="#0B3D5E"/>
+  <!-- Water waves -->
+  <path d="M0 360 Q128 330 256 360 Q384 390 512 360 L512 512 L0 512 Z" fill="#0077b6" opacity=".5"/>
+  <path d="M0 390 Q128 365 256 390 Q384 415 512 390 L512 512 L0 512 Z" fill="#00b4d8" opacity=".45"/>
+  <!-- Fishing rod -->
+  <line x1="120" y1="110" x2="340" y2="200" stroke="#caf0f8" stroke-width="12" stroke-linecap="round"/>
+  <!-- Fishing line -->
+  <line x1="340" y1="200" x2="380" y2="310" stroke="#90e0ef" stroke-width="4" stroke-linecap="round"/>
+  <!-- Hook -->
+  <path d="M380 310 Q420 310 420 355 Q420 395 380 395" fill="none" stroke="#90e0ef" stroke-width="7" stroke-linecap="round"/>
+  <!-- Fish body -->
+  <ellipse cx="256" cy="280" rx="90" ry="42" fill="#00b4d8"/>
+  <!-- Fish tail -->
+  <path d="M346 280 L390 248 L390 312 Z" fill="#0096c7"/>
+  <!-- Fish eye -->
+  <circle cx="195" cy="272" r="10" fill="#fff"/>
+  <circle cx="197" cy="272" r="5" fill="#03045e"/>
+  <!-- Fish scales hint -->
+  <path d="M230 260 Q250 250 270 260" fill="none" stroke="#90e0ef" stroke-width="3" stroke-linecap="round"/>
+  <path d="M230 280 Q250 268 270 280" fill="none" stroke="#90e0ef" stroke-width="3" stroke-linecap="round"/>
+  <!-- Moon -->
+  <circle cx="420" cy="110" r="36" fill="#caf0f8" opacity=".9"/>
+  <circle cx="436" cy="98" r="28" fill="#0B3D5E"/>
+  <!-- Stars -->
+  <circle cx="130" cy="160" r="4" fill="#caf0f8" opacity=".7"/>
+  <circle cx="160" cy="135" r="3" fill="#caf0f8" opacity=".5"/>
+  <circle cx="370" cy="150" r="3" fill="#caf0f8" opacity=".6"/>
+</svg>
