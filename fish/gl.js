@@ -23,7 +23,7 @@ vec4 hmap(vec2 p){return textureLod(uHt,p/${f1(MAPS)}+.5,0.);}
 float caus(vec3 p,float ex){float d=max(0.,uWl-p.y);vec2 q=p.xz+uSun.xz/uSun.y*d;float l=clamp(d*.22,0.,2.6)+ex;
  float a=textureLod(uCa,q/5.3,l).r,b=textureLod(uCa,vec2(q.x*.8-q.y*.6,q.x*.6+q.y*.8)/8.1+.37,l).r;
  float c=min(a,b)*1.55+a*b*.12;return mix(1.,c,smoothstep(0.,.5,d)*exp(-d*.045));}
-vec3 inscat(vec3 d,float y){float u=d.y*.5+.5;vec3 c=mix(uDeep,uIn,smoothstep(.18,.98,u));float g=max(dot(d,uSun),0.);c+=uSunC*uIn*(.30*pow(g,5.)+.55*pow(g,28.));return c*exp(min(y,0.)*.05);}
+vec3 inscat(vec3 d,float y){float u=d.y*.5+.5;vec3 c=mix(uDeep,uIn,smoothstep(.18,.98,u));float g=max(dot(d,uSun),0.);c+=uSunC*uIn*(.20*pow(g,5.)+.45*pow(g,28.));return c*exp(min(y,0.)*.05);}
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uSkyH,uSkyT,pow(y,.5));float g=max(dot(d,uSunA),0.);
  if(d.y>.015){vec2 q=d.xz/(d.y+.16)*.11+uT*.0012;float n=textureLod(uNo,q,0.).r*.62+textureLod(uNo,q*2.7+.3,0.).g*.38;float cl=smoothstep(.52,.80,n)*smoothstep(.015,.22,d.y);c=mix(c,uCloud*(.75+.6*pow(g,4.)),cl*.8);
   if(uNight>.01){vec2 s=d.xz/(d.y+.3)*70.;vec2 f=fract(s)-.5;float r=textureLod(uNo,floor(s)/256.+.5/256.,0.).a;c+=uNight*step(.965,r)*exp(-dot(f,f)*60.)*(1.-cl)*(.6+.4*sin(uT*3.+r*900.));}}
