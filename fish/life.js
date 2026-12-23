@@ -1,4 +1,5 @@
 // Життя: стадії росту, рачки, хижаки, пам'ять рибалки. Гравець P, камера й керування живуть у game.js
+const GOAL=['Їж рачків у траві','Лови ставридку','Лови ставридку й паломету','Ти легенда затоки'];
 const STG=[{n:'Мальок',cm:16,t:'Рачки світяться в траві. Наїдай 24 см'},{n:'Молода',cm:24,t:'Тепер ставридка тобі по зубах'},{n:'Мисливиця',cm:38,t:'Довші плавці, сильніший ривок. Паломета теж здобич'},{n:'Легенда',cm:60,t:'Дентони й боніто тікають від тебе'}];
 const Life=(()=>{
 const stOf=c=>{let i=0;while(i<3&&c>=STG[i+1].cm)i++;return i},R=Math.random,rv=s=>V3((R()-.5)*s,(R()-.5)*s,(R()-.5)*s);
@@ -17,7 +18,7 @@ const shrimp=(dt,m)=>{const play=mode==='play',s2=P.v.length(),rr=.10+P.L*.30;fo
   if(play&&d<rr&&lure.s!=='hook'){b.al=0;feed(P.cm<24?.55:P.cm<38?.30:.16,b.p);if(!L.f1){L.f1=1;say('Смачно. Збирай рачків і рости',2.5)}continue}
   eu.set(Math.sin(T*5+b.k)*.12-.1,b.y+Math.sin(T*.7+b.k)*.25,0);const z=b.s*1.25;shM.setMatrixAt(c*G+i,mt.compose(b.p,qt.setFromEuler(eu),V3(z,z,z)))}}shM.instanceMatrix.needsUpdate=true};
 // --- ріст
-const feed=(v,q)=>{const a=stOf(P.cm);P.cm=Math.min(96,P.cm+v);P.ate++;save.ate++;save.cm=+P.cm.toFixed(2);save.best=Math.max(save.best||0,+P.cm.toFixed(1));P.st=Math.min(1,P.st+.22);L.hp=Math.min(3,L.hp+.12);store();sfx.eat();buzz(12);for(let n=0;n<8;n++)Sea.emit(q.clone(),rv(1.2),.002+R()*.005,0,1);const b=stOf(P.cm);if(b>a)grow(b);hud()};
+const feed=(v,q)=>{const a=stOf(P.cm);P.cm=Math.min(96,P.cm+v);P.ate++;save.ate++;save.cm=+P.cm.toFixed(2);save.best=Math.max(save.best||0,+P.cm.toFixed(1));P.st=Math.min(1,P.st+.22);L.hp=Math.min(3,L.hp+.12);store();L.eat=T;sfx.eat();buzz(12);for(let n=0;n<8;n++)Sea.emit(q.clone(),rv(1.2),.002+R()*.005,0,1);const b=stOf(P.cm);if(b>a)grow(b);hud()};
 const grow=i=>{L.slow=1.3;L.flash=1;L.ring=1;say('',.01);$('up').querySelector('b').textContent=STG[i].n;$('up').querySelector('span').textContent=STG[i].t;$('up').classList.add('on');setTimeout(()=>$('up').classList.remove('on'),3600);[0,4,7,12,16].slice(0,3+i).forEach((n,k)=>setTimeout(()=>tone(330*2**(n/12),330*2**(n/12),.9,.16,'triangle'),k*110));for(let k=0;k<46;k++){const a=k/46*6.283;Sea.emit(P.p.clone(),V3(Math.cos(a)*2.4,(R()-.5)*1.4,Math.sin(a)*2.4),.004+R()*.012,0,2.2)}L.hp=3;buzz(80)};
 const gr=()=>clamp((P.cm-16)/46,0,1);
 // --- хижаки
@@ -64,4 +65,7 @@ const lureStep=dt=>{const Q=lure,tip=An.tip,m=V3(),fl=()=>World.samp(Q.p.x,Q.p.z
 const step=dt=>{const m=mouth(V3());P.L+=(P.cm/100*1.25-P.L)*Math.min(1,dt*1.6);shrimp(dt,m);pred(dt);lureStep(dt);L.flash*=1-Math.min(1,dt*1.5);Sea.fx.uFl.value=L.flash;L.st=stOf(P.cm);if(P.air>0){L.jt=11;(L.jp=L.jp||V3()).copy(P.p)}const a=L.hp|0;if(a!==L.ha){L.ha=a;hud()}
  // здобич більша за рачка
  if(mode==='play'&&lure.s!=='hook'){const rr=(.135+P.L*.29)**2;for(const[J,min,v]of[[jur,24,.80],[jur2,24,.80],[pal,38,2.1]]){if(Math.abs(m.x-J.c.x)>18||Math.abs(m.z-J.c.z)>18)continue;for(let i=0;i<J.n;i++){if(J.D[i].al<=0)continue;const j=i*3,a=J.P[j]-m.x,b=J.P[j+1]-m.y,c=J.P[j+2]-m.z;if(a*a+b*b+c*c<rr*(J===pal?1.5:1)){if(P.cm<min){if(!(L.f8>T)){L.f8=T+7;say(J===pal?'Паломета поки завелика. Підрости до 38 см':'Ставридка поки завелика. Шукай рачків у траві',2.6)}break}J.D[i].al=0;feed(v,m);if(J!==pal&&!L.f9){L.f9=1;say('Перша ставридка!',2)}break}}}}};
-return Object.assign(L,{step,feed,home,gr,pr,sh,cl,mem,grow})})();
+// підказка, де найближча здобич
+const cueV=V3(),cue=dt=>{const e=$('cue');let bd=1e9,b=null,nm='Рачки';if(mode==='play'&&lure.s!=='hook'&&T-(L.eat||-9)>5&&P.cm<60&&!(L.danger>.45)){if(P.cm<24){for(const s of sh)if(s.al>0){const d=s.p.distanceTo(P.p);if(d<bd){bd=d;b=s.p}}}else{nm='Ставридка';for(const J of[jur,jur2]){const d=P.p.distanceTo(J.c);if(d<bd){bd=d;b=J.c}}}}
+ if(!b||bd<(P.cm<24?1:3.2)){if(!e.hidden)e.hidden=true;return}const w=innerWidth,h=innerHeight,m=34;cueV.copy(b).project(cam);const v=V3().copy(b).applyMatrix4(cam.matrixWorldInverse);let x=cueV.x,y=cueV.y;if(v.z>0){x=v.x>=0?2:-2;y=clamp(v.y/Math.abs(v.z),-.4,.4)}const px=clamp((x*.5+.5)*w,m,w-m),py=clamp((.5-y*.5)*h,150,h-190);e.hidden=false;e.className=px>w*.6?'l':'';e.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;const s=`${nm} ${Math.round(bd)} м`;if(L.cs!==s){L.cs=s;e.lastElementChild.textContent=s}};
+return Object.assign(L,{cue,step,feed,home,gr,pr,sh,cl,mem,grow})})();
