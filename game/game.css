@@ -60,3 +60,4 @@ dialog::backdrop{background:#021217a8}
 header .ghost{white-space:nowrap;flex:none}.sheet{display:flex;flex-direction:column}.opts{overflow-y:auto;flex:0 1 auto}.go{flex:none;padding-top:8px}
 @media(max-width:600px){h1{font-size:28px;padding-top:8px}.ctl{flex-wrap:wrap}#spd{flex:1 0 100%}#spd button{flex:1;min-height:44px;justify-content:center;padding:4px 8px}#act{flex:1}#under,#fight{bottom:calc(142px + env(safe-area-inset-bottom,0px))}#act{font-size:18px;padding:8px}.sheet{max-height:72%}.two{column-gap:12px}fieldset button{padding:5px 10px;font-size:15px}.fishes{grid-template-columns:minmax(0,110px) minmax(0,1fr)}#jig{padding:8px 10px}}
 @media(max-height:520px){#under{height:88px;width:38vw}.sheet{max-height:78%}}
+a{color:var(--lemon)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}details ul{margin:0;padding-left:18px}details li{padding:4px 0;overflow-wrap:anywhere}
