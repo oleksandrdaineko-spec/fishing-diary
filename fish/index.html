@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="uk"><head><meta charset="utf-8"><title>Іскра</title>
-<meta name="claude:search" content="Браузерна 3D-гра про вигадану вогняну рибу Іскру в затоці Аліканте. Гравець веде її від третьої або першої особи, їсть рачків і ставридку, росте від малька до легенди, ховається в траві від дентонів і боніто, розпізнає приманки рибалки з молу та рве ліску. Реалістична вода, промені світла, день, захід і ніч зі світним планктоном.">
+<html lang="uk"><head><meta charset="utf-8"><title>Лумі та згаслий маяк</title>
+<meta name="claude:search" content="Браузерна 3D-гра про вигадану вогняну рибу Лумі в затоці Аліканте. Гравець веде її від третьої або першої особи, шукає п'ять вогнів згаслого маяка в різних зонах, обирає еволюції, їсть рачків і ставридку, росте від малька до легенди, ховається в траві від дентонів і боніто, розпізнає приманки рибалки з молу та рве ліску. Реалістична вода, промені світла, день, захід і ніч зі світним планктоном.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="game.css"></head><body>
-<main id="menu"><h1>Іскра</h1><p>Ти вогняна рибка з-під маяка в Аліканте. Виростай із малька в легенду, ховайся від дентонів і не ведись на раглу.</p>
+<main id="menu"><h1>Лумі <span>та згаслий маяк</span></h1><p>Маяк в Аліканте згас. П'ять його вогнів розлетілись затокою, і знайти їх може лише маленька вогняна рибка.</p>
 <button id="go" disabled>Готую море…</button>
 <button id="help">Як грати</button>
 <button id="new" hidden>Почати з малька</button>
 <p id="how"></p>
 <details><summary>Автори фотографій</summary><p>Текстури зроблено зі знімків Wikimedia Commons. Кадри обрізано й перефарбовано, з риб прибрано тло. Змінені версії поширюються на тих самих ліцензіях.</p><ul><li>Замок Санта-Барбара й місто: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Playa_del_Postiguet_5.jpg">kallerna, CC BY-SA 4.0</a></li><li>Каміння: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:%C2%AE_%C3%90_%E2%94%BC_EL_CAMPELLO_PUERTO_ESPIGON_AL_ESTE_03.02_-_panoramio_%2818%29.jpg">Concepcion AMAT ORTA…, CC BY 3.0</a></li><li>Сібас: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Zeebaars_van_28_cm_gevangen_in_Nederland.jpg">Peter van der Sluijs, CC BY-SA 4.0</a></li><li>Ставрида: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Trachurus_trachurus%2C_arrainak.eus.png">Ebachiller, CC BY-SA 4.0</a></li><li>Боніто: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sarda_sarda_1.jpg">Etrusko25, CC BY-SA 4.0</a></li><li>Дентон: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sparidae_-_Dentex_dentex.JPG">Hectonichus, CC BY-SA 3.0</a></li><li>Паломета: <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Trachinotus_ovatus_427453205.jpg">NehirOzkan, CC0</a></li></ul></details></main>
 <section id="hud" hidden>
- <div id="stat"><b id="len">16 см</b><span id="ate">Мальок</span><i id="bar"><em id="pb"></em></i><div id="hp" aria-label="Життя"><u></u><u></u><u></u></div><span id="rag"></span><span id="goal"></span></div>
+ <div id="stat"><b id="len">16 см</b><span id="ate">Мальок</span><i id="bar"><em id="pb"></em></i><div id="hp" aria-label="Життя"><u></u><u></u><u></u><u hidden></u></div><div id="sparks" aria-label="Вогні маяка"><s></s><s></s><s></s><s></s><s></s></div><span id="rag"></span><span id="goal"></span></div>
  <b id="plus" aria-hidden="true"></b>
+ <p id="zone"></p>
+ <div id="mk" hidden><i></i><span></span></div>
  <div id="cue" hidden><i></i><span></span></div>
  <div id="top"><button id="b-cam" aria-label="Камера">Від очей</button><button id="b-menu">Меню</button></div>
  <p id="msg" role="status"></p><p id="chip" role="status"></p><div id="up" role="status"><b></b><span></span></div>
@@ -20,16 +22,17 @@
  <div id="stick" hidden><i></i></div>
  <button id="dash" aria-label="Ривок"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle id="ring" cx="50" cy="50" r="45" pathLength="100"/></svg><span>Ривок</span></button>
 </section><div id="fade"></div>
+<section id="evo" hidden role="dialog" aria-modal="true" aria-labelledby="ev-t"><h2 id="ev-t"></h2><p>Торкнись картки, і Лумі одразу покаже зміну.</p><div id="ev-c"></div><button id="ev-ok" disabled>Обрати</button></section>
 <section id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div>
  <h2 id="pt">Пауза</h2>
  <button id="p-go">Плисти далі</button>
- <p id="p-set"><button id="b-time" aria-label="Час доби">День</button><button id="b-snd" aria-label="Звук">Звук</button></p>
- <h3>Мета</h3><p>Вирости з малька (16 см) у легенду затоки (60 см). Їж, хто менший за тебе, і не дай себе з'їсти чи зловити.</p>
+ <p id="p-set"><button id="b-time" aria-label="Час доби">День</button><button id="b-snd" aria-label="Звук">Звук</button><button id="b-gfx">Графіка: максимум</button></p>
+ <h3>Мета</h3><p>Маяк на молі згас. П'ять його вогнів розлетілись затокою, і повернути їх може лише Лумі. У кожній зоні своє завдання, за кожен вогонь ти обираєш еволюцію. Блакитна позначка веде до цілі, черепаха Карета пливе поруч.</p><h3>П'ять вогнів</h3><ol><li><b>Лука:</b> наїдай 24 см на рачках.</li><li><b>Мол:</b> зачепись за раглу рибалки й порви ліску.</li><li><b>Затонулий човен:</b> збери чотири перлини для восьминога Бо.</li><li><b>Червоний сад:</b> пропливи вісім кілець течії на час.</li><li><b>Безодня:</b> від 38 см. Забери вогонь у Морока, донеси до маяка й вистрибни з води.</li></ol>
  <h3>Керування</h3><ul id="keys"></ul>
  <h3>Як рости</h3><ol id="grow"></ol>
  <h3>Небезпеки</h3><ul><li><b>Дентони й боніто.</b> Помітять, то поженуться. Опустись у траву й завмри, або тікай ривком. Маєш три життя, вони відновлюються.</li><li><b>Рибалка на молі.</b> Навколо його приманки видно рівні кола. Якщо попалась, тягни геть від молу й тисни «Ривок», поки ліска не лопне.</li></ul>
  <button id="p-exit">Вийти в головне меню</button>
 </div></section>
 <script>addEventListener("error",()=>{const g=document.getElementById("go");if(g.disabled)g.textContent="Браузер не запустив 3D"})</script>
-<script src="three.min.js"></script><script src="gl.js"></script><script src="world.js"></script><script src="fish.js"></script><script src="sea.js"></script><script src="iskra.js"></script><script src="life.js"></script><script src="game.js"></script>
+<script src="three.min.js"></script><script src="gl.js"></script><script src="world.js"></script><script src="fish.js"></script><script src="sea.js"></script><script src="iskra.js"></script><script src="zones.js"></script><script src="life.js"></script><script src="quest.js"></script><script src="game.js"></script>
 </body></html>
