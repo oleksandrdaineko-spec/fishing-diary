@@ -8,9 +8,11 @@
 <button id="go" disabled>Готую море…</button>
 <button id="help">Як грати</button>
 <button id="new" hidden>Почати з малька</button>
-<p id="how"></p></main>
+<p id="how"></p><p id="ver"></p></main>
 <section id="hud" hidden>
- <div id="stat"><b id="len">16 см</b><span id="ate">Мальок</span><i id="bar"><em id="pb"></em></i><div id="hp" aria-label="Життя"><u></u><u></u><u></u><u hidden></u></div><div id="sparks" aria-label="Вогні маяка"><s></s><s></s><s></s><s></s><s></s></div><span id="rag"></span><span id="goal"></span></div>
+ <div id="stat"><b id="len">16 см</b><span id="ate">Мальок</span><i id="bar"><em id="pb"></em></i><div id="hp" aria-label="Життя"><u></u><u></u><u></u><u hidden></u></div><div id="sparks" aria-label="Вогні маяка"><s></s><s></s><s></s><s></s><s></s></div><span id="rag"></span></div>
+ <div id="mis" role="status"><span id="mis-n"></span><b id="goal"></b><span id="mis-h"></span><div id="mis-p" hidden><i><em id="mis-b"></em></i><span id="mis-l"></span></div></div>
+ <div id="arr" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 24h24V10l26 22-26 22V40H8z"/></svg><span></span></div>
  <b id="plus" aria-hidden="true"></b>
  <p id="zone"></p>
  <div id="mk" hidden><i></i><span></span></div>
@@ -25,9 +27,10 @@
 <section id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pt"><div>
  <h2 id="pt">Пауза</h2>
  <button id="p-go">Плисти далі</button> <button id="p-exit">Вийти в меню</button>
- <p id="p-set"><button id="b-time" aria-label="Час доби">День</button><button id="b-snd" aria-label="Звук">Звук</button><button id="b-gfx">Графіка: максимум</button></p>
+ <p id="p-set"><button id="b-time" aria-label="Час доби">День</button><button id="b-snd" aria-label="Звук">Звук</button><button id="b-gfx">Графіка: авто</button><button id="b-blur">Розмиття фону: ні</button></p>
  <p id="fps"></p>
- <h3>Мета</h3><p>Маяк на молі згас. П'ять його вогнів розлетілись затокою, і повернути їх може лише Лумі. У кожній зоні своє завдання, за кожен вогонь ти обираєш еволюцію. Блакитна позначка веде до цілі, черепаха Карета пливе поруч.</p><h3>П'ять вогнів</h3><ol><li><b>Лука:</b> наїдай 24 см на рачках.</li><li><b>Мол:</b> зачепись за раглу рибалки й порви ліску.</li><li><b>Затонулий човен:</b> збери чотири перлини для восьминога Бо.</li><li><b>Червоний сад:</b> пропливи вісім кілець течії на час.</li><li><b>Безодня:</b> від 38 см. Забери вогонь у Морока, донеси до маяка й вистрибни з води.</li></ol>
+ <p id="soft" hidden><b>Браузер малює без відеокарти</b>, тому гра повільна й спрощена. У налаштуваннях браузера знайди «Система», увімкни апаратне прискорення графіки й перезапусти браузер.</p>
+ <h3>Мета</h3><p>Маяк на молі згас. П'ять його вогнів розлетілись затокою, і повернути їх може лише Лумі. У кожній зоні своє завдання, за кожен вогонь ти обираєш еволюцію. Угорі екрана видно завдання, а жовта стрілка біля Лумі показує, куди пливти. Черепаха Карета пливе поруч.</p><h3>П'ять вогнів</h3><ol><li><b>Лука:</b> наїдай 24 см на рачках.</li><li><b>Мол:</b> зачепись за раглу рибалки й порви ліску.</li><li><b>Затонулий човен:</b> збери чотири перлини для восьминога Бо.</li><li><b>Червоний сад:</b> пропливи вісім кілець течії, на кожне 25 секунд.</li><li><b>Безодня:</b> від 38 см. Забери вогонь у Морока, донеси до маяка й вистрибни з води.</li></ol>
  <h3>Керування</h3><ul id="keys"></ul>
  <h3>Як рости</h3><ol id="grow"></ol>
  <h3>Небезпеки</h3><ul><li><b>Дентони й боніто.</b> Помітять, то поженуться. Опустись у траву й завмри, або тікай ривком. Маєш три життя, вони відновлюються.</li><li><b>Рибалка на молі.</b> Навколо його приманки видно рівні кола. Якщо попалась, тягни геть від молу й тисни «Ривок», поки ліска не лопне.</li></ul>

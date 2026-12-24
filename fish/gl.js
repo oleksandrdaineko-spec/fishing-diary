@@ -26,7 +26,7 @@ float caus(vec3 p,float ex){float d=max(0.,uWl-p.y);vec2 q=p.xz+uSun.xz/uSun.y*d
 float ramp(float l){return smoothstep(-.03,.26,l)*.60+smoothstep(.40,.62,l)*.40;}
 vec3 inscat(vec3 d,float y){float u=d.y*.5+.5;vec3 c=mix(uDeep,uIn,smoothstep(.18,.98,u));float g=max(dot(d,uSun),0.);c+=uSunC*uIn*(.20*pow(g,5.)+.45*pow(g,28.));return c*exp(min(y,0.)*.05)*exp(min(y+13.,0.)*.13);}
 float ar1(vec3 L,vec3 d,float D){vec3 q=L-uCam;float b=dot(q,d),h=sqrt(max(dot(q,q)-b*b,0.)+.05);return(atan((D-b)/h)-atan(-b/h))/h;}
-vec3 air(vec3 d,float D){vec3 r=uLamp*ar1(uPl.xyz,d,D)*.0036;if(uOrb.w>.01)r+=vec3(1.,.66,.26)*uOrb.w*ar1(uOrb.xyz,d,D)*.009;return r;}
+vec3 air(vec3 d,float D){vec3 r=vec3(0.);if(uLamp.x>.16)r=uLamp*ar1(uPl.xyz,d,D)*.0009;if(uOrb.w>.01)r+=vec3(1.,.66,.26)*uOrb.w*ar1(uOrb.xyz,d,D)*.009;return r;}
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uSkyH,uSkyT,pow(y,.5));float g=max(dot(d,uSunA),0.);
  if(d.y>.015){vec2 q=d.xz/(d.y+.16)*.11+uT*.0012;float n=textureLod(uNo,q*.8,0.).r*.86+textureLod(uNo,q*1.9+.3,0.).r*.14;float cl=smoothstep(.53,.68,n)*smoothstep(.015,.16,d.y),c2=smoothstep(.60,.66,n+.05*sin(q.x*9.));c=mix(c,mix(mix(uSkyT,uCloud,.55),uCloud,c2),cl*.95);
   if(uNight>.01){vec2 s=d.xz/(d.y+.3)*70.;vec2 f=fract(s)-.5;float r=textureLod(uNo,floor(s)/256.+.5/256.,0.).a;c+=uNight*step(.965,r)*exp(-dot(f,f)*60.)*(1.-cl)*(.6+.4*sin(uT*3.+r*900.));}}
@@ -51,10 +51,13 @@ vec3 lit(vec3 al,vec3 n,vec3 p,float ao,float wrap,float ex){al=sr(al);float d=u
 vec3 bump(vec3 n,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,n),q=cross(n,a);float e=dot(a,r);vec3 g=sign(e)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(e)*n-g+n*1e-10);}
 vec3 env(vec3 r,vec3 p){vec3 c=inscat(r,p.y)*.8;float w=smoothstep(.45,.8,r.y);return p.y<uWl?mix(c,uSkyT*.9+uSunC*.12*caus(p+r*2.,1.),w*.8):mix(uGnd,sky(r),step(0.,r.y));}
 vec3 triN(vec3 p,vec3 n,float k){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec2 x=(texture(uRkN,p.zy).xy-.5)*k,y=(texture(uRkN,p.xz).xy-.5)*k,z=(texture(uRkN,p.xy).xy-.5)*k;return normalize(vec3(0.,x.y,x.x)*w.x+vec3(y.x,0.,y.y)*w.y+vec3(z.x,z.y,0.)*w.z+n);}
+vec4 triNH(vec3 p,vec3 n,float k){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec3 x=texture(uRkN,p.zy).xyz,y=texture(uRkN,p.xz).xyz,z=texture(uRkN,p.xy).xyz;float h=x.z*w.x+y.z*w.y+z.z*w.z;x=(x-.5)*k;y=(y-.5)*k;z=(z-.5)*k;return vec4(normalize(vec3(0.,x.y,x.x)*w.x+vec3(y.x,0.,y.y)*w.y+vec3(z.x,z.y,0.)*w.z+n),h);}
 vec4 tri(sampler2D t,vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;return texture(t,p.zy)*w.x+texture(t,p.xz)*w.y+texture(t,p.xy)*w.z;}
 `;
 // рослини біля самого об'єктива тануть і не затуляють Лумі
 const NEARF='{float nd=distance(uCam,vP);if(nd<.95&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.30,.95,nd))discard;}';
+// гілки між об'єктивом і Лумі розступаються
+const NEARC='{vec3 q=vP-uCam,a=uPl.xyz-uCam;float L=length(a),t=dot(q,a)/max(L*L,1e-4);if(t>0.&&t<.88&&L<6.&&L>.2){float r=length(q-a*t)/(L*(.10+.25*t));if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.86,1.12,r))discard;}}';
 const casters=[];
 // Матеріал із парою для карти тіней
 const mk=(o)=>{const u={...U,...(o.u||{})};const m=new T3.ShaderMaterial({uniforms:u,vertexShader:GL+(o.noise||'')+o.vs,fragmentShader:GL+LIT+o.fs,side:o.side??T3.FrontSide,defines:o.def||{}});
