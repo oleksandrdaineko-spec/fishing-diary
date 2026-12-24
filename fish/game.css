@@ -43,3 +43,4 @@ details{font-size:14px;margin-top:8px;opacity:.9}summary{cursor:pointer;padding:
 #ev-ok{background:#ffd25e;color:#08222b;font-weight:600;font-size:18px;padding:14px 44px;border-radius:40px;min-height:50px}#ev-ok:disabled{background:#d7e7e555;color:#f3fbfa99}
 @media(max-width:600px){#msg{top:calc(178px + env(safe-area-inset-top))!important}}
 h1 span{display:block;font-size:.36em;letter-spacing:-.03em;line-height:1.1;margin:.28em 0 0 .1em}
+#c{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='11' fill='none' stroke='%23082c44' stroke-opacity='.45' stroke-width='6'/%3E%3Ccircle cx='17' cy='17' r='11' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='17' cy='17' r='2.6' fill='%23fff'/%3E%3C/svg%3E") 17 17,crosshair}
