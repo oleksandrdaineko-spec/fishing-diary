@@ -22,36 +22,38 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 vec4 hmap(vec2 p){return textureLod(uHt,p/${f1(MAPS)}+.5,0.);}
 float caus(vec3 p,float ex){float d=max(0.,uWl-p.y);vec2 q=p.xz+uSun.xz/uSun.y*d;float l=clamp(d*.22,0.,2.6)+ex;
  float a=textureLod(uCa,q/5.3,l).r,b=textureLod(uCa,vec2(q.x*.8-q.y*.6,q.x*.6+q.y*.8)/8.1+.37,l).r;
- float c=min(a,b)*1.55+a*b*.12;c=.80+.95*smoothstep(1.0,1.55,c)+.45*smoothstep(2.2,2.7,c);return mix(1.,c,smoothstep(0.,.5,d)*exp(-d*.05));}
+ float c=min(a,b)*1.55+a*b*.12;c=mix(.72,c,.62)*(.42+.95*smoothstep(.34,.66,textureLod(uNo,q*.021+uT*.0016,0.).r));return mix(1.,c,smoothstep(0.,.6,d)*exp(-d*.022));}
 float ramp(float l){return smoothstep(-.03,.26,l)*.60+smoothstep(.40,.62,l)*.40;}
 vec3 inscat(vec3 d,float y){float u=d.y*.5+.5;vec3 c=mix(uDeep,uIn,smoothstep(.18,.98,u));float g=max(dot(d,uSun),0.);c+=uSunC*uIn*(.20*pow(g,5.)+.45*pow(g,28.));return c*exp(min(y,0.)*.05)*exp(min(y+13.,0.)*.13);}
 float ar1(vec3 L,vec3 d,float D){vec3 q=L-uCam;float b=dot(q,d),h=sqrt(max(dot(q,q)-b*b,0.)+.05);return(atan((D-b)/h)-atan(-b/h))/h;}
-vec3 air(vec3 d,float D){vec3 r=uLamp*ar1(uPl.xyz,d,D)*.0085;if(uOrb.w>.01)r+=vec3(1.,.66,.26)*uOrb.w*ar1(uOrb.xyz,d,D)*.017;return r;}
+vec3 air(vec3 d,float D){vec3 r=uLamp*ar1(uPl.xyz,d,D)*.0036;if(uOrb.w>.01)r+=vec3(1.,.66,.26)*uOrb.w*ar1(uOrb.xyz,d,D)*.009;return r;}
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uSkyH,uSkyT,pow(y,.5));float g=max(dot(d,uSunA),0.);
- if(d.y>.015){vec2 q=d.xz/(d.y+.16)*.11+uT*.0012;float n=textureLod(uNo,q*.8,0.).r*.86+textureLod(uNo,q*1.9+.3,0.).r*.14;float cl=smoothstep(.555,.60,n)*smoothstep(.015,.16,d.y),c2=smoothstep(.60,.66,n+.05*sin(q.x*9.));c=mix(c,mix(mix(uSkyT,uCloud,.55),uCloud,c2),cl*.95);
+ if(d.y>.015){vec2 q=d.xz/(d.y+.16)*.11+uT*.0012;float n=textureLod(uNo,q*.8,0.).r*.86+textureLod(uNo,q*1.9+.3,0.).r*.14;float cl=smoothstep(.53,.68,n)*smoothstep(.015,.16,d.y),c2=smoothstep(.60,.66,n+.05*sin(q.x*9.));c=mix(c,mix(mix(uSkyT,uCloud,.55),uCloud,c2),cl*.95);
   if(uNight>.01){vec2 s=d.xz/(d.y+.3)*70.;vec2 f=fract(s)-.5;float r=textureLod(uNo,floor(s)/256.+.5/256.,0.).a;c+=uNight*step(.965,r)*exp(-dot(f,f)*60.)*(1.-cl)*(.6+.4*sin(uT*3.+r*900.));}}
  c+=uSunC*(pow(g,1600.)*22.+pow(g,70.)*.22+pow(g,7.)*.10);return c;}
 vec3 fog(vec3 c,vec3 p){vec3 v=p-uCam;float D=length(v);vec3 d=v/D;float a=uCam.y-uWl,b=p.y-uWl,f=a<0.?(b<0.?1.:a/(a-b)):(b<0.?b/(b-a):0.);float w=D*f;
- vec3 t=exp(-uSig*w);if(!(c.x+c.y+c.z<900.))c=uIn*.6;c=c*t+inscat(d,a<0.?a:b*.5)*(1.-exp(-(uSig*.30+.030)*w));if(f>.0)c+=air(d,D);
+ vec3 t=exp(-uSig*w);if(!(c.x+c.y+c.z<900.))c=uIn*.6;c=c*t+inscat(d,a<0.?a:b*.5)*(1.-exp(-(uSig*.30+.046)*w));if(f>.0)c+=air(d,D);
  return mix(c,uHaze,1.-exp(-D*(1.-f)*.0009));}
 `;
 const LIT=`
-float shad(vec3 p,vec3 n){if(uShOn<.5)return 1.;vec4 q=uSM*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;vec2 e=abs(q.xy);float o=max(e.x,e.y);if(o>.98)return 1.;float r=0.,a=ign(gl_FragCoord.xy)*6.283;vec2 k=vec2(cos(a),sin(a))*.0011;
+float shad(vec3 p,vec3 n){if(uShOn<.5)return 1.;vec4 q=uSM*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;vec2 e=abs(q.xy);float o=max(e.x,e.y);if(o>.98)return 1.;float r=0.,a=ign(gl_FragCoord.xy)*6.283;vec2 k=vec2(cos(a),sin(a))*.0016;
  r+=step(s.z-.0009,textureLod(uSh,s.xy+k,0.).r)+step(s.z-.0009,textureLod(uSh,s.xy-k,0.).r)+step(s.z-.0009,textureLod(uSh,s.xy+vec2(-k.y,k.x)*1.7,0.).r)+step(s.z-.0009,textureLod(uSh,s.xy+vec2(k.y,-k.x)*1.7,0.).r);
  if(uHq>.5){vec2 j=vec2(k.x-k.y,k.x+k.y)*.62;r+=step(s.z-.0009,textureLod(uSh,s.xy+j*2.2,0.).r)+step(s.z-.0009,textureLod(uSh,s.xy-j*2.2,0.).r)+step(s.z-.0009,textureLod(uSh,s.xy+vec2(-j.y,j.x)*2.8,0.).r)+step(s.z-.0009,textureLod(uSh,s.xy+vec2(j.y,-j.x)*2.8,0.).r);r*=.5;}
  return mix(r*.25,1.,smoothstep(.8,.98,o));}
 vec3 datt(float d){return exp(-vec3(.066,.034,.030)*max(d,0.)-max(d-13.,0.)*.15);}
 vec3 lamp(vec3 p,vec3 n){vec3 a=uPl.xyz-p;float d=dot(a,a);vec3 r=uLamp*max(dot(n,a)*inversesqrt(d+1e-4)*.6+.4,0.)/(1.+d*1.5);if(uOrb.w>.01){a=uOrb.xyz-p;d=dot(a,a);r+=vec3(1.,.66,.26)*uOrb.w*max(dot(n,a)*inversesqrt(d+1e-4)*.6+.4,0.)*1.6/(1.+d*.7);}return r;}
 vec3 sr(vec3 c){return pow(max(c,vec3(0.)),vec3(2.15));}
-vec3 lit(vec3 al,vec3 n,vec3 p,float ao,float wrap,float ex){al=sr(al);float d=uWl-p.y;float s=smoothstep(.15,.85,shad(p,n));float c=d>0.?caus(p,ex):1.;vec3 S=d>0.?uSun:uSunA;vec3 A=datt(d);
- float l=ramp((dot(n,S)+wrap)/(1.+wrap));vec3 amb=mix(uGnd,uAmb,smoothstep(-.7,.8,n.y));if(d<0.)amb=mix(uGnd*.7,uSkyT*.40+uSkyH*.16,n.y*.5+.5);
- vec3 v=normalize(uCam-p);float ri=smoothstep(.62,.80,1.-abs(dot(n,v)))*smoothstep(-.4,.5,n.y);
- vec3 sh=vec3(.86,.92,1.22)*mix(.72,1.,ao);return al*(uSunC*A*(l*s)*c*.52+amb*1.18*sh*mix(A,vec3(1.),.35*exp(-max(d-12.,0.)*.2))+lamp(p,n))+(al*.60+.035)*ri*(uAmb*.62+uSunC*.05)*A;}
+vec3 lit(vec3 al,vec3 n,vec3 p,float ao,float wrap,float ex){al=sr(al);float d=uWl-p.y;float s=smoothstep(.05,.95,shad(p,n));float c=d>0.?caus(p,ex):1.;vec3 S=d>0.?uSun:uSunA;vec3 A=datt(d);
+ float w=max(wrap,.16),l=max((dot(n,S)+w)/(1.+w),0.);l*=l*(1.4-.4*l);vec3 amb=mix(uGnd,uAmb,smoothstep(-.9,.9,n.y));if(d<0.)amb=mix(uGnd*.8,uSkyT*.42+uSkyH*.22,n.y*.5+.5);
+ vec3 v=normalize(uCam-p);float ri=pow(1.-max(abs(dot(n,v)),0.),4.),hl=pow(max(dot(n,normalize(v+S)),0.),18.);
+ vec3 aoc=pow(vec3(clamp(ao,0.,1.)),vec3(1.05,1.18,1.25));return al*(uSunC*A*(l*s)*c+amb*aoc*mix(A,vec3(1.),.35*exp(-max(d-12.,0.)*.2))+lamp(p,n))+uSunC*A*hl*s*c*.020+uAmb*A*ri*.10*ao;}
 vec3 bump(vec3 n,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,n),q=cross(n,a);float e=dot(a,r);vec3 g=sign(e)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(e)*n-g+n*1e-10);}
 vec3 env(vec3 r,vec3 p){vec3 c=inscat(r,p.y)*.8;float w=smoothstep(.45,.8,r.y);return p.y<uWl?mix(c,uSkyT*.9+uSunC*.12*caus(p+r*2.,1.),w*.8):mix(uGnd,sky(r),step(0.,r.y));}
 vec3 triN(vec3 p,vec3 n,float k){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec2 x=(texture(uRkN,p.zy).xy-.5)*k,y=(texture(uRkN,p.xz).xy-.5)*k,z=(texture(uRkN,p.xy).xy-.5)*k;return normalize(vec3(0.,x.y,x.x)*w.x+vec3(y.x,0.,y.y)*w.y+vec3(z.x,z.y,0.)*w.z+n);}
 vec4 tri(sampler2D t,vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;return texture(t,p.zy)*w.x+texture(t,p.xz)*w.y+texture(t,p.xy)*w.z;}
 `;
+// рослини біля самого об'єктива тануть і не затуляють Лумі
+const NEARF='{float nd=distance(uCam,vP);if(nd<.95&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(.30,.95,nd))discard;}';
 const casters=[];
 // Матеріал із парою для карти тіней
 const mk=(o)=>{const u={...U,...(o.u||{})};const m=new T3.ShaderMaterial({uniforms:u,vertexShader:GL+(o.noise||'')+o.vs,fragmentShader:GL+LIT+o.fs,side:o.side??T3.FrontSide,defines:o.def||{}});
@@ -74,3 +76,7 @@ const merge=L=>{let n=0;L=L.map(o=>{const g=o.g.index?o.g.toNonIndexed():o.g;n+=
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=i/N,v=j/N;let a=0,b=0,w=.5,f=4;for(let o=0;o<6;o++){a+=w*tv(u*f,v*f,f,o);w*=.55;f*=2}w=.5;f=16;for(let o=0;o<4;o++){b+=w*tv(u*f,v*f,f,o+9);w*=.6;f*=2}let m=9;const cx=u*12|0,cy=v*12|0;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)for(const p of cell[((cy+y+12)%12)*12+(cx+x+12)%12]){let dx=Math.abs(p[0]-u),dy=Math.abs(p[1]-v);dx=Math.min(dx,1-dx);dy=Math.min(dy,1-dy);m=Math.min(m,dx*dx+dy*dy)}
   d.set([clamp((a/1.08-.5)*1.7+.5,0,1)*255,clamp((b/1.09-.5)*1.8+.5,0,1)*255,clamp(Math.sqrt(m)*13,0,1)*255,r()*255],(j*N+i)*4)}
  const t=new T3.DataTexture(d,N,N);t.wrapS=t.wrapT=T3.RepeatWrapping;t.magFilter=T3.LinearFilter;t.minFilter=T3.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;U.uNo.value=t}
+{const N=512,h=new Float32Array(N*N),tv=(x,y,f,s)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const q=(i,j)=>h2((i%f+f)%f+s*71,(j%f+f)%f+s*37);return lerp(lerp(q(a,b),q(a+1,b),u),lerp(q(a,b+1),q(a+1,b+1),u),v)},im=U.uNo.value.image;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=i/N,v=j/N;let a=0,w=.5,f=6;for(let o=0;o<6;o++){const n=tv(u*f,v*f,f,o);a+=w*(o<2?n:1-Math.abs(n*2-1));w*=.52;f*=2}const wo=im.data[(((j>>1)%256)*256+((i>>1)%256))*4+2]/255;h[j*N+i]=a*.9+.16*Math.min(1,wo*2.2)}
+ const d=new Uint8Array(N*N*4),H=(i,j)=>h[((j+N)%N)*N+(i+N)%N];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4;d[k]=clamp(.5-(H(i+1,j)-H(i-1,j))*3.2,0,1)*255;d[k+1]=clamp(.5-(H(i,j+1)-H(i,j-1))*3.2,0,1)*255;d[k+2]=clamp((H(i,j)-.35)*1.7,0,1)*255;d[k+3]=255}
+ const t=new T3.DataTexture(d,N,N);t.wrapS=t.wrapT=T3.RepeatWrapping;t.magFilter=T3.LinearFilter;t.minFilter=T3.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;U.uRkN.value=t}
