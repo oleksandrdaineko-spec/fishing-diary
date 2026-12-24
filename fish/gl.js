@@ -31,7 +31,8 @@ vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uSkyH,uSkyT,pow(y,.5));float g=m
  if(d.y>.015){vec2 q=d.xz/(d.y+.16)*.11+uT*.0012;float n=textureLod(uNo,q*.8,0.).r*.86+textureLod(uNo,q*1.9+.3,0.).r*.14;float cl=smoothstep(.53,.68,n)*smoothstep(.015,.16,d.y),c2=smoothstep(.60,.66,n+.05*sin(q.x*9.));c=mix(c,mix(mix(uSkyT,uCloud,.55),uCloud,c2),cl*.95);
   if(uNight>.01){vec2 s=d.xz/(d.y+.3)*70.;vec2 f=fract(s)-.5;float r=textureLod(uNo,floor(s)/256.+.5/256.,0.).a;c+=uNight*step(.965,r)*exp(-dot(f,f)*60.)*(1.-cl)*(.6+.4*sin(uT*3.+r*900.));}}
  c+=uSunC*(pow(g,1600.)*22.+pow(g,70.)*.22+pow(g,7.)*.10);return c;}
-vec3 fog(vec3 c,vec3 p){vec3 v=p-uCam;float D=length(v);vec3 d=v/D;float a=uCam.y-uWl,b=p.y-uWl,f=a<0.?(b<0.?1.:a/(a-b)):(b<0.?b/(b-a):0.);float w=D*f;
+float fgw(float w){return w*w/(w+5.5);}
+vec3 fog(vec3 c,vec3 p){vec3 v=p-uCam;float D=length(v);vec3 d=v/D;float a=uCam.y-uWl,b=p.y-uWl,f=a<0.?(b<0.?1.:a/(a-b)):(b<0.?b/(b-a):0.);float w=fgw(D*f);
  vec3 t=exp(-uSig*w);if(!(c.x+c.y+c.z<900.))c=uIn*.6;c=c*t+inscat(d,a<0.?a:b*.5)*(1.-exp(-(uSig*.30+.046)*w));if(f>.0)c+=air(d,D);
  return mix(c,uHaze,1.-exp(-D*(1.-f)*.0009));}
 `;
@@ -61,6 +62,9 @@ const mk=(o)=>{const u={...U,...(o.u||{})};const m=new T3.ShaderMaterial({unifor
 const OUT='gl_FragColor=vec4(fog(col,vP),distance(uCam,vP));';
 const mesh=(g,m,cast)=>{const o=new T3.Mesh(g,m);o.frustumCulled=false;if(cast)casters.push(o);return o};
 const inst=(g,m,list,cast)=>{const o=new T3.InstancedMesh(g,m,list.length);list.forEach((x,i)=>o.setMatrixAt(i,x));o.computeBoundingSphere();if(cast)casters.push(o);return o};
+// розкладає рослини на ділянки: далеке не малюється взагалі
+const CULL=[];const chunk=(g,m,list,cast,scene,far=30)=>{const C=new Map();for(const M of list){const e=M.elements,k=Math.round(e[12]/18)+'|'+Math.round(e[14]/18);(C.get(k)||C.set(k,[]).get(k)).push(M)}let o=null;for(const l of C.values()){o=inst(g,m,l,cast);scene.add(o);CULL.push({o,c:o.boundingSphere.center,r:o.boundingSphere.radius,far})}return o};
+const cull=c=>{for(const k of CULL){const d=Math.hypot(k.c.x-c.x,k.c.y-c.y,k.c.z-c.z)-k.r,v=d<k.far;k.o.visible=v;k.o.userData.off=!v||d>19}};
 const M4=(p,q,s)=>new T3.Matrix4().compose(p,q,s),QE=(x,y,z)=>new T3.Quaternion().setFromEuler(new T3.Euler(x,y,z));
 // Гладкі нормалі для вершин, що збігаються
 const smooth=g=>{const p=g.attributes.position,n=new Float32Array(p.count*3),m=new Map(),ix=g.index?g.index.array:null,N=ix?ix.length:p.count,a=V3(),b=V3(),c=V3();const K=i=>`${Math.round(p.getX(i)*2e3)},${Math.round(p.getY(i)*2e3)},${Math.round(p.getZ(i)*2e3)}`;const ky=Array.from({length:p.count},(_,i)=>K(i));
